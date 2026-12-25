@@ -5,6 +5,7 @@ type Client struct {
 }
 
 type Room struct {
+	store     *Store
 	join      chan *Client
 	leave     chan *Client
 	broadcast chan []byte

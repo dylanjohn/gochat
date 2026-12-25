@@ -5,65 +5,41 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"time"
-
-	"github.com/coder/websocket"
 )
 
 func main() {
-	room := newRoom()
-	go room.run()
+	auth := newAuth(mustEnv("CHAT_PASSWORD"))
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", handleHome)
-	mux.HandleFunc("GET /ws", room.handleWS)
+	store, err := newStore(context.Background(), mustEnv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal("database: ", err)
+	}
+
+	room := newRoom()
+	room.store = store
+	go room.run()
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 	log.Println("listening on port", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	log.Fatal(http.ListenAndServe(":"+port, newMux(auth, room)))
 }
 
-func handleHome(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "index.html")
+func newMux(auth *Auth, room *Room) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /login", auth.showLogin)
+	mux.HandleFunc("POST /login", auth.login)
+	mux.HandleFunc("GET /{$}", auth.require(handleHome))
+	mux.HandleFunc("GET /ws", auth.require(room.handleWS))
+	return mux
 }
 
-func (room *Room) handleWS(w http.ResponseWriter, r *http.Request) {
-	conn, err := websocket.Accept(w, r, nil)
-	if err != nil {
-		log.Println("accept:", err)
-		return
+func mustEnv(name string) string {
+	value := os.Getenv(name)
+	if value == "" {
+		log.Fatal(name + " is not set")
 	}
-	defer conn.CloseNow()
-
-	c := &Client{send: make(chan []byte, 16)}
-	room.join <- c
-	defer func() { room.leave <- c }()
-
-	// Writer: room -> this browser
-	go func() {
-		defer conn.CloseNow()
-		for msg := range c.send {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			err := conn.Write(ctx, websocket.MessageText, msg)
-			cancel()
-			if err != nil {
-				return
-			}
-		}
-	}()
-
-	// Reader: this browser -> room
-	for {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-		_, data, err := conn.Read(ctx)
-		cancel()
-		if err != nil {
-			log.Println("client left:", err)
-			return
-		}
-		room.broadcast <- data
-	}
+	return value
 }
