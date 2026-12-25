@@ -14,11 +14,18 @@
       flex-direction: column;
       font: 17px/1.4 system-ui, sans-serif;
     }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(4px + env(safe-area-inset-top)) 12px 4px;
+      border-bottom: 1px solid light-dark(#ddd, #333);
+    }
     #messages {
       flex: 1;
       min-height: 0;
       margin: 0;
-      padding: calc(12px + env(safe-area-inset-top)) 12px 12px;
+      padding: 12px;
       overflow-y: auto;
       overscroll-behavior: contain;
       list-style: none;
@@ -32,7 +39,7 @@
       background: light-dark(#ececf0, #2c2c30);
       overflow-wrap: anywhere;
     }
-    form {
+    #form {
       display: flex;
       gap: 8px;
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
@@ -54,9 +61,21 @@
       background: #0b62d6;
       color: white;
     }
+    header button {
+      padding: 0 4px;
+      background: none;
+      color: light-dark(#0b62d6, #7ab0ff);
+    }
   </style>
 </head>
 <body>
+  <header>
+    <strong>gochat</strong>
+    <form method="post" action="/logout">
+      <button>Log out</button>
+    </form>
+  </header>
+
   <ul id="messages"></ul>
 
   <form id="form">

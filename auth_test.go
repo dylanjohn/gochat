@@ -86,3 +86,15 @@ func TestPagesNeedLogin(t *testing.T) {
 		}
 	}
 }
+
+func TestLogoutClearsCookie(t *testing.T) {
+	w := httptest.NewRecorder()
+	newMux(newAuth("test-password"), newRoom()).ServeHTTP(w, httptest.NewRequest("POST", "/logout", nil))
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login" {
+		t.Errorf("got %d to %q, want 303 to /login", w.Code, w.Header().Get("Location"))
+	}
+	cookies := w.Result().Cookies()
+	if len(cookies) != 1 || cookies[0].Name != "session" || cookies[0].Path != "/" || cookies[0].MaxAge >= 0 {
+		t.Errorf("got cookies %v, want an expired session cookie", cookies)
+	}
+}

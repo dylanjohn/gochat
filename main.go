@@ -31,6 +31,7 @@ func newMux(auth *Auth, room *Room) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /login", auth.showLogin)
 	mux.HandleFunc("POST /login", auth.login)
+	mux.HandleFunc("POST /logout", auth.logout)
 	mux.HandleFunc("GET /{$}", auth.require(handleHome))
 	mux.HandleFunc("GET /ws", auth.require(room.handleWS))
 	return mux
