@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>gochat</title>
+</head>
+<body>
+  <form id="form">
+    <input id="input" autocomplete="off" placeholder="Say something">
+    <button>Send</button>
+  </form>
+
+  <ul id="messages"></ul>
+
+  <script>
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${scheme}://${location.host}/ws`);
+    const input = document.getElementById("input");
+
+    function show(text) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      document.getElementById("messages").append(li);
+    }
+
+    ws.onopen = () => show("connected");
+    ws.onclose = () => show("disconnected");
+    ws.onmessage = (event) => show(event.data);
+
+    document.getElementById("form").onsubmit = (event) => {
+      event.preventDefault(); // stop the page reloading
+      if (!input.value || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(input.value);
+      input.value = "";
+    };
+  </script>
+</body>
+</html>
