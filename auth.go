@@ -20,11 +20,38 @@ const loginPage = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>gochat login</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      font: 17px/1.4 system-ui, sans-serif;
+    }
+    form {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      display: grid;
+      gap: 12px;
+    }
+    input, button {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 24px;
+      font: inherit;
+    }
+    input { border: 1px solid light-dark(#bbb, #555); }
+    button { border: 0; background: #0b62d6; color: white; }
+  </style>
 </head>
 <body>
   <form method="post" action="/login">
-    <input type="password" name="password" placeholder="Password" required autofocus>
+    <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required autofocus>
     <button>Log in</button>
   </form>
 </body>

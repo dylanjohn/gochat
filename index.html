@@ -2,25 +2,80 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>gochat</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      font: 17px/1.4 system-ui, sans-serif;
+    }
+    #messages {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: calc(12px + env(safe-area-inset-top)) 12px 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      list-style: none;
+    }
+    #messages li {
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: light-dark(#ececf0, #2c2c30);
+      overflow-wrap: anywhere;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid light-dark(#ddd, #333);
+    }
+    input, button {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 22px;
+      font: inherit; /* iOS zooms in on inputs smaller than 16px */
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid light-dark(#bbb, #555);
+    }
+    button {
+      border: 0;
+      background: #0b62d6;
+      color: white;
+    }
+  </style>
 </head>
 <body>
+  <ul id="messages"></ul>
+
   <form id="form">
-    <input id="input" autocomplete="off" placeholder="Say something">
+    <input id="input" autocomplete="off" enterkeyhint="send" placeholder="Say something" aria-label="Message">
     <button>Send</button>
   </form>
-
-  <ul id="messages"></ul>
 
   <script>
     const scheme = location.protocol === "https:" ? "wss" : "ws";
     const ws = new WebSocket(`${scheme}://${location.host}/ws`);
     const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
 
     function show(text) {
+      const atBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 60;
       const li = document.createElement("li");
       li.textContent = text;
-      document.getElementById("messages").append(li);
+      messages.append(li);
+      if (atBottom) messages.scrollTop = messages.scrollHeight;
     }
 
     ws.onopen = () => show("connected");
@@ -32,6 +87,7 @@
       if (!input.value || ws.readyState !== WebSocket.OPEN) return;
       ws.send(input.value);
       input.value = "";
+      input.focus(); // keep the phone keyboard open after tapping Send
     };
   </script>
 </body>
